@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>pKa Predictor (umapka)</title>
+<style>
+  :root { --fg:#1b1b1b; --mut:#666; --line:#d9d9d9; --accent:#1f6feb; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:10px 12px; color:var(--fg);
+         font:13px/1.45 "Segoe UI",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif; }
+  h1 { font-size:13px; font-weight:600; margin:0 0 2px; }
+  .sub { color:var(--mut); font-size:11px; margin-bottom:8px; }
+  .bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  button { font:inherit; padding:4px 10px; border:1px solid var(--line); background:#fafafa;
+           border-radius:4px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#f0f0f0; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover:not(:disabled) { background:#1a5fd0; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#bbb; display:inline-block; }
+  .dot.ok { background:#1a7f37; } .dot.bad { background:#b42318; }
+  table { width:100%; border-collapse:collapse; margin-top:4px; }
+  th { text-align:left; font-size:11px; color:var(--mut); font-weight:600;
+       border-bottom:1px solid var(--line); padding:3px 4px; }
+  td { padding:3px 4px; border-bottom:1px solid #f0f0f0; }
+  td.pka { font-weight:600; text-align:right; font-variant-numeric:tabular-nums; }
+  .grp { color:var(--mut); font-size:11px; }
+  .flag { color:var(--warn); font-size:11px; }
+  .msg { padding:8px; background:#f6f6f6; border-radius:4px; color:var(--mut); }
+  .msg.err { background:#fdeceb; color:#b42318; }
+  .macro { margin-top:8px; padding:6px 8px; background:#f6f8fa; border-radius:4px; font-size:12px; }
+  .macro b { font-variant-numeric:tabular-nums; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--mut); font-size:11px; }
+  label { font-size:12px; } input[type=text],input[type=number] { font:inherit; padding:3px 5px;
+          border:1px solid var(--line); border-radius:4px; }
+  .foot { margin-top:8px; font-size:10px; color:var(--mut); line-height:1.4; }
+</style>
+</head>
+<body onload="onLoadBody()">
+  <h1>pKa Predictor <span class="grp">umapka</span></h1>
+  <div class="sub"><span id="dot" class="dot"></span> <span id="status">connecting…</span></div>
+
+  <div class="bar">
+    <button id="refresh" class="primary">Predict</button>
+    <button id="label" disabled>Label structure</button>
+    <label><input type="checkbox" id="macro"> couple sites</label>
+    <label>pH <input type="number" id="ph" value="7.4" step="0.1" min="0" max="14" style="width:52px"></label>
+  </div>
+
+  <div id="out" class="msg">Select a structure in ChemDraw, then press Predict.</div>
+
+  <details>
+    <summary>Server</summary>
+    <div class="bar" style="margin-top:6px">
+      <input type="text" id="url" value="http://127.0.0.1:8765" style="width:170px">
+      <input type="text" id="token" placeholder="token (optional)" style="width:110px">
+      <button id="reconnect">Reconnect</button>
+    </div>
+  </details>
+
+  <div class="foot">
+    Research use. Validated for monoprotic acids and bases, pKa 2–12; values
+    outside that window and second ionizations are extrapolations. Not for
+    safety or regulatory decisions. Not affiliated with Revvity Signals Software.
+  </div>
+
+<script src="pka-addin.js"></script>
+</body>
+</html>

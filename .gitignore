@@ -94,3 +94,8 @@ best_hyperparams*.pkl
 microstate_energy_net.pt
 characterize.py
 train_anion_multisolvent.py
+
+# ChemDraw add-in: trained locally in ~12s, see chemdraw-addin/README.md
+models/model_rdkit_site_v1.pkl
+chemdraw-addin/server/__pycache__/
+chemdraw-addin/*.chemdrawaddin

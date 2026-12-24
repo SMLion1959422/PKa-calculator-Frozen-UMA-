@@ -1,0 +1,9 @@
+{
+    "name": "pKa Predictor (umapka)",
+    "description": "Predicts micro and macroscopic pKa for the selected structure using the umapka RDKit site model running locally. Not affiliated with or endorsed by Revvity Signals Software.",
+    "version": "1.0",
+    "menuItemText": "pKa Predictor (umapka)",
+    "minimumAPIVersion": "1.1",
+    "isModalDialog": false,
+    "url": "main.html"
+}
