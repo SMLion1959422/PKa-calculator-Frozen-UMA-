@@ -18,11 +18,20 @@ compromise:
 
 | External set | RDKit site model (this add-in) | UMA `model_core_v2` |
 |---|---|---|
-| Novartis (n = 280), automatic site | **1.077** | 1.170 |
-| AvLiLuMoVe (n = 123), automatic site | **0.529** | 0.696 |
+| Novartis (n = 280), automatic site | **1.047** (269 scored) | 1.170 |
+| AvLiLuMoVe (n = 123), automatic site | **0.529** (123 scored) | 0.696 |
 
 MAE in pKa units, automatic site selection, no annotation used at test time.
 Reproduce with `server/train_rdkit_site.py` (it prints this table).
+
+Eleven of the 280 Novartis molecules are not scored at all, because no
+titratable site is detected in them. Six of those eleven used to be scored
+before the anilide fix in `umapka/sites.py`, at a site that was chemically
+wrong: five have an acidic N-H (anilide, lactam, acyl-aminoheteroaryl) that
+was being treated as a basic aniline, and one is a benzodiazepine whose
+basic centre is a C=N imine that `BASE_SITES` does not cover. Declining to
+answer is the correct behaviour for those; adding acid entries for
+heteroaryl-acidified amide N-H would be the way to score them properly.
 
 ---
 
@@ -101,6 +110,53 @@ Research use. Not for safety or regulatory decisions.
 
 ---
 
+## Testing it
+
+### Without ChemDraw
+
+With the server running:
+
+```bash
+python chemdraw-addin/selftest.py
+```
+
+24 checks: known pKa values against experiment, the anilide site fix,
+CDXML round trip, that every label lands nearest its own titratable atom,
+multi-structure pages, coupled macro mode, and error handling. Exits
+non-zero on any failure. Set `PKA_SERVER` / `PKA_TOKEN` if you moved the
+server or gave it a token.
+
+You can also hit it directly:
+
+```bash
+curl -s -X POST http://127.0.0.1:8765/sites -H 'Content-Type: application/json' -d '{"smiles":"CC(=O)Nc1ccc(O)cc1"}'
+```
+
+And re-derive the accuracy table, which also re-trains the model:
+
+```bash
+python chemdraw-addin/server/train_rdkit_site.py Machine-learning-meets-pKa/datasets models/model_rdkit_site_v1.pkl
+```
+
+### In ChemDraw
+
+1. Draw acetic acid, select it, **Add-ins → pKa Predictor (umapka)**, press
+   **Predict**. Expect one carboxylic acid site near 4.0.
+2. Press **Label structure** — `pKa 4.0` should appear about one bond length
+   from the OH oxygen, as a text object you can click and drag.
+3. Draw acetaminophen. Expect **one** site (the phenol, near 9.8). If an
+   aniline site shows up on the amide nitrogen, you are running a build from
+   before the `umapka/sites.py` fix.
+4. Draw glycine, tick **couple sites**. Expect an isoelectric point near 6.1.
+5. Draw two molecules and select neither — it falls back to the whole page
+   and groups the results per structure.
+
+`addCDXML` placing a text-only overlay at absolute page coordinates is the
+one behaviour that can only be confirmed in real ChemDraw; step 2 is that
+check.
+
+---
+
 ## How it works
 
 ChemDraw add-ins are HTML and JavaScript in an embedded browser, so they
@@ -133,6 +189,7 @@ re-parses a canonical SMILES and renumbers everything.
 | `server/pka_model.py` | site scoring + microstate coupling |
 | `server/cdxml_label.py` | CDXML in, text-object overlay out |
 | `server/train_rdkit_site.py` | trains and evaluates the model |
+| `selftest.py` | 24 checks, no ChemDraw needed |
 
 ### Server options
 

@@ -46,9 +46,14 @@ BASE_SITES = [
     # aromatic N (excludes tetrazole/triazole/imidazole ring nitrogens,
     # which are not basic in this sense)
     ("pyridine_N", "[nX2;H0;!$(n~n)]", 0),
-    ("aniline",    "[NX3;H2]-a", 0),
-    ("aniline_sec", "[NX3;H1]-a", 0),
-    ("aniline_tert","[NX3;H0]-a", 0),
+    # The !$(N[C,S]=[O,S,N]) guard is the same one the aliphatic amines
+    # above carry: an N bonded to a C or S that is doubly bonded to O, S
+    # or N is an amide/thioamide/sulfonamide/amidine nitrogen, not a
+    # basic one. Without it an anilide N-H (acetaminophen, paracetamol,
+    # every acetanilide) matched "aniline_sec" and was scored as a base.
+    ("aniline",    "[NX3;H2;!$(N[C,S]=[O,S,N])]-a", 0),
+    ("aniline_sec", "[NX3;H1;!$(N[C,S]=[O,S,N])]-a", 0),
+    ("aniline_tert","[NX3;H0;!$(N[C,S]=[O,S,N])]-a", 0),
 ]
 
 # match positions carrying the ionized form's charge (equal shares).
